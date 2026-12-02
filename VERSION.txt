@@ -1,3 +1,21 @@
+cik-v15  built 2026-12-02   Transactions reads the 2026 Files tab
+
+Brandon (2026-12-02): "instead of dispo use 2026 files". Choices: open deals
+first; everyone sees every column (seller phone and email included).
+- Transactions now reads the 2026 Files tab of CIK Ultimate Drive (all 40
+  columns). Its section titles ("Transactions Pending to Close", "Assignments
+  Dispo", "Novations Prelist & Active", "Wholetails/Flips in Progress", "On
+  Hold", "Active Demands", "Closed …", "Terminated …") show as a Section
+  column right after Seller.
+- The menu opens on "Open deals" (every section except Closed and Terminated,
+  about 60 today), with "Everything" (about 200) and each section by name.
+- A deal counts if it has a seller or an address (flips can have no seller).
+  The "Interested Buyers" notes and each section's repeated header row are
+  left out.
+- The copy kept from the Dispo tab is never shown: the first visit after the
+  update reads the new tab straight away.
+Tests: 1,500 passed across 43 suites.
+
 cik-v14  built 2026-12-02   Transactions is the Dispo tab of CIK Ultimate Drive
 
 Brandon (2026-12-02): instead of a first-48-hours checklist, put everything

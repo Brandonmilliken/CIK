@@ -21,7 +21,7 @@ import { TicketForm, MyTickets, SupportCenter } from "../../tickets.jsx";
 import MlsCoverage from "../../mls-coverage.jsx";
 import DispoTable from "../../dispo-table.jsx";
 import { dispoConfig, getDispo } from "../../../lib/dispo.js";
-import { refreshDispoIfStale, jobSyncStatus } from "../../../lib/refresh.js";
+import { refreshDispoIfStale, jobSyncStatus, runJobNow } from "../../../lib/refresh.js";
 import AnnouncementAcks from "../../announcement-acks.jsx";
 import RolesEditor from "../../roles-editor.jsx";
 import { listPeople, recentChanges } from "../../../lib/roles.js";
@@ -243,10 +243,14 @@ async function dispoBody(user) {
   after(() => refresh);
   await Promise.race([refresh, new Promise(r => setTimeout(r, 4000))]);
   let snap = await getDispo();
-  if (snap && snap.sheetId !== cfg.sheetId) snap = null;
+  /* cik-v15: a copy of another sheet or tab (the Dispo tab, before) is never shown. */
+  const mine = s => s && s.sheetId === cfg.sheetId && s.tab === cfg.tab ? s : null;
+  const other = Boolean(snap) && !mine(snap);
+  snap = mine(snap);
   if (!snap) await refresh;
-  if (!snap) snap = await getDispo();
-  if (snap && snap.sheetId !== cfg.sheetId) snap = null;
+  /* The copy kept is of the tab used before (a fresh one isn't "stale"): read the new tab now. */
+  if (!snap && other) await runJobNow("dispo");
+  if (!snap) snap = mine(await getDispo());
 
   /* The last read's error, for admins, when it is newer than the last good read. */
   let problem = null;
@@ -268,6 +272,6 @@ async function dispoBody(user) {
   const [y, m, d] = todayPT.split("-").map(Number);
   return (
     <DispoTable columns={snap.columns} rows={snap.rows} readAt={snap.readAt} readAtText={pacific(snap.readAt)}
-                today={Date.UTC(y, m - 1, d)} sheetUrl={cfg.url} problem={problem} />
+                today={Date.UTC(y, m - 1, d)} sheetUrl={cfg.url} problem={problem} tab={cfg.tab} />
   );
 }
