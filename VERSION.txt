@@ -1,3 +1,37 @@
+cik-v14  built 2026-12-02   Transactions is the Dispo tab of CIK Ultimate Drive
+
+Brandon (2026-12-02): instead of a first-48-hours checklist, put everything
+on the Dispo tab of CIK Ultimate Drive in the Transactions tab. One big table,
+everyone who signs in sees it, and the sheet stays where changes are made.
+- Transactions shows every deal on the Dispo tab, all 17 columns as the sheet
+  shows them: search any word, narrow to one Status, click a heading to sort
+  (money and dates sort as money and dates). Closing dates in the next 14 days
+  are marked "soon". The Seller column and the headings stay in view while
+  the table scrolls. "Open the sheet" goes straight to the tab.
+- Only rows with a seller are shown (the "Interested Buyers" notes and blank
+  rows are left out). Ticked boxes read Yes.
+- CIK Office reads the tab as its own Google robot (read-only), at most every
+  5 minutes while someone is looking, and keeps the last good copy, so the page
+  opens at once and still works if Google is slow. Admins can force a read at
+  /api/admin/run?job=dispo, and only admins see why a read failed.
+- Needs GOOGLE_SERVICE_ACCOUNT_JSON in Vercel (the robot's key file) and the
+  sheet shared with the robot's email as a Viewer. Until then, admins see what
+  to set up and everyone else sees "isn't set up yet".
+Tests: 1,492 passed across 43 suites.
+
+cik-v13  built 2026-10-15   Ticket emails to Kaydee, Carrie and Brandon
+
+Brandon (2026-10-15): when a ticket is submitted, email Kaydee@cashisking.com,
+Carrie@cashisking.com and Brandon@cashisking.com.
+- Every ticket message the site hands to Zapier now carries its own "to":
+  new tickets and agents' replies go to those three (TICKET_EMAIL_TO in Vercel
+  can override the list); the support team's replies go to the person who
+  filed the ticket, only on a domain that can sign in.
+- So the Zap is two steps: Catch Hook → Gmail Send Email (To = to,
+  Subject = subject, Body = text, Reply To = replyTo).
+- Still needs TICKET_EMAIL_HOOK_URL in Vercel (the Zap's hook address).
+Tests: 1,448 passed across 42 suites.
+
 cik-v12  built 2026-10-15   Clear history (super admins only)
 
 Brandon (2026-10-15): a button to clear Leadership Settings' Recent changes,

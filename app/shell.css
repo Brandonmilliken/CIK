@@ -1123,3 +1123,58 @@
   .jx-dash-who select, .jx-dash-open { min-height: 44px; }
   .jx-dash-open { display: inline-flex; align-items: center; }
 }
+
+/* ---------- cik-v14: Transactions, the Dispo tab as one big table ---------- */
+.jx-roominner.jx-full { max-width: 1720px; }
+.jx-dispo-status {
+  background: var(--jx-panel2); color: var(--jx-text); border: 1px solid var(--jx-line2);
+  border-radius: 10px; padding: 8px 10px; font: inherit; font-size: 14px; max-width: 100%;
+}
+.jx-dispo-meta { margin: -6px 0 12px; font-size: 12.5px; color: var(--jx-dimmer); }
+.jx-dispo-meta a { color: var(--jx-gold); }
+.jx-dispo-problem { margin-bottom: 14px; border-color: var(--jx-gold-line); }
+.jx-dispo-problem .jx-dim, .jx-card .jx-dim { color: var(--jx-dim); font-size: 13px; margin-top: 6px; }
+/* The table scrolls inside its own box, both ways, so its heading row and
+   the seller column stay in view; the page itself never scrolls sideways. */
+.jx-dispo-wrap {
+  overflow: auto; max-height: 72vh; border: 1px solid var(--jx-line2);
+  border-radius: 12px; background: var(--jx-panel); overscroll-behavior-x: contain;
+}
+.jx-dispo-wrap:focus-visible { outline: 2px solid var(--jx-gold); outline-offset: 2px; }
+.jx-dispo-table { border-collapse: separate; border-spacing: 0; font-size: 13.5px; font-variant-numeric: tabular-nums; min-width: 100%; }
+.jx-dispo-table th, .jx-dispo-table td {
+  padding: 9px 12px; text-align: left; vertical-align: top; white-space: nowrap;
+  border-bottom: 1px solid var(--jx-line);
+}
+.jx-dispo-table .wrap { white-space: normal; min-width: 170px; max-width: 280px; }
+.jx-dispo-table thead th {
+  position: sticky; top: 0; z-index: 2; background: var(--jx-panel2);
+  border-bottom: 1px solid var(--jx-line2); padding: 0;
+}
+.jx-dispo-table thead th button {
+  all: unset; box-sizing: border-box; display: block; width: 100%; cursor: pointer; padding: 10px 12px;
+  font-family: var(--jx-mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--jx-dimmer); font-weight: 500;
+}
+.jx-dispo-table thead th button:hover, .jx-dispo-table th[aria-sort="ascending"] button,
+.jx-dispo-table th[aria-sort="descending"] button { color: var(--jx-text); }
+.jx-dispo-table thead th button:focus-visible { outline: 2px solid var(--jx-gold); outline-offset: -2px; }
+.jx-dispo-arrow { color: var(--jx-gold); }
+/* The first column (Seller) stays put while the rest scrolls past. */
+.jx-dispo-table th:first-child, .jx-dispo-table td:first-child {
+  position: sticky; left: 0; z-index: 1; background: var(--jx-panel); border-right: 1px solid var(--jx-line);
+}
+.jx-dispo-table thead th:first-child { z-index: 3; background: var(--jx-panel2); }
+.jx-dispo-table tbody tr:hover > td { background: var(--jx-panel2); }
+.jx-dispo-table tbody tr:last-child > td { border-bottom: 0; }
+.jx-dispo-table td.soon { color: var(--jx-gold); font-weight: 600; }
+.jx-dispo-soon {
+  font-family: var(--jx-mono); font-size: 10px; letter-spacing: .06em; text-transform: uppercase;
+  border: 1px solid var(--jx-gold-line); border-radius: 6px; padding: 1px 5px; margin-left: 6px; font-weight: 500;
+}
+.jx-dispo-none { padding: 18px; color: var(--jx-dim); }
+@media (max-width: 720px) {
+  .jx-dispo-wrap { max-height: 70vh; }
+  .jx-dispo-table .wrap { min-width: 150px; max-width: 220px; }
+  .jx-dispo-status { font-size: 16px; min-height: 44px; flex: 1 1 100%; }
+}

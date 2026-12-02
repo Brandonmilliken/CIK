@@ -107,5 +107,25 @@ ok(TICKET_CATEGORIES[1] === "JARVIS", "v163: JARVIS, second, so the form still s
   ok(/\.jx-bell\.jx-belldesk \{\s*display: inline-flex; position: fixed; top: 12px; right: 68px;/.test(css) && /\.jx-bellcount \{[^}]*background: #e0263c; color: #fff;/.test(css),
      "on a computer it sits in the top right corner beside the gear, with a red badge");
 }
+/* cik-v13 (Brandon, 2026-10-15): ticket emails go to Kaydee, Carrie and
+   Brandon; each message carries its own "to" so the Zap is two steps. */
+{
+  const N = await import("./lib/ticket-notify.js");
+  const saved = process.env.TICKET_EMAIL_TO; delete process.env.TICKET_EMAIL_TO;
+  const savedD = process.env.ALLOWED_EMAIL_DOMAINS; delete process.env.ALLOWED_EMAIL_DOMAINS;
+  const tk = { id: "9", title: "Printer", category: "Other", priority: "Normal", details: "x", submittedBy: "Leona@CashIsKing.com", submittedName: "Leona", status: "Open", updatedAt: "2026-10-15T20:00:00.000Z" };
+  const want = "kaydee@cashisking.com, carrie@cashisking.com, brandon@cashisking.com";
+  ok(N.ticketPayload(tk).to === want && N.agentReplyPayload(tk, "thanks").to === want, "new tickets and agents' replies go to Kaydee, Carrie and Brandon");
+  ok(N.ticketPayload(tk).replyTo === "leona@cashisking.com", "replying to a new-ticket email reaches the person who filed it");
+  process.env.TICKET_EMAIL_TO = "a@cashisking.com; bad address, b@matinrealestate.com";
+  ok(N.supportList() === "a@cashisking.com, b@matinrealestate.com", "TICKET_EMAIL_TO overrides the list, and junk in it is dropped");
+  delete process.env.TICKET_EMAIL_TO;
+  ok(N.sendableAgent("leona@cashisking.com") && N.sendableAgent("x@matinrealestate.com") && !N.sendableAgent("x@gmail.com") && !N.sendableAgent("a@b@cashisking.com"),
+     "an update email only goes to an address on a domain that can sign in");
+  const r = await N.notifyTicketUpdate({ ...tk, submittedBy: "someone@gmail.com" }, "hi", { email: "k@cashisking.com" }, { url: "https://hooks.zapier.com/x", fetchImpl: () => { throw new Error("must not send"); } });
+  ok(r.sent === false, "and nothing is sent otherwise");
+  if (saved !== undefined) process.env.TICKET_EMAIL_TO = saved;
+  if (savedD !== undefined) process.env.ALLOWED_EMAIL_DOMAINS = savedD;
+}
 console.log(`\ntickets: ${p} passed, ${f} failed`);
 if (f) process.exit(1);

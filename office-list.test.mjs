@@ -249,7 +249,7 @@ const spec = TS.list.fields;
 {
   /* CIK Office had nothing in these (its pages showed Matin's sample text), so
      they start empty here, for CIK's own content. */
-  for (const slug of ["training", "onboarding", "marketing", "recruiting", "transactions"]) {
+  for (const slug of ["training", "onboarding", "marketing", "recruiting"]) {   // cik-v14: Transactions is the Dispo sheet now
     const r = roomBySlug(slug);
     ok(r.where === "jarvis" && r.list && !r.list.seed, `${r.label} has moved and starts empty`);
     ok(!r.minRole && canEditRoom(r, "admin") && !canEditRoom(r, "agent"), `${r.label} is open to everyone, edited by admins`);

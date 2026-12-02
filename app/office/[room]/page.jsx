@@ -9,6 +9,7 @@
  * because the menu depends on who is looking.
  */
 import { notFound, redirect } from "next/navigation";
+import { after } from "next/server";
 import { atLeast, SUPER_ADMINS } from "../../../lib/authz.js";
 import { currentUser } from "../../../lib/session.js";
 import { roomBySlug, partsOf, canSeeRoom, canEditRoom } from "../../../lib/office-rooms.js";
@@ -18,6 +19,9 @@ import { podioConfig } from "../../../lib/podio.js";
 import OfficeList from "../../office-list.jsx";
 import { TicketForm, MyTickets, SupportCenter } from "../../tickets.jsx";
 import MlsCoverage from "../../mls-coverage.jsx";
+import DispoTable from "../../dispo-table.jsx";
+import { dispoConfig, getDispo } from "../../../lib/dispo.js";
+import { refreshDispoIfStale, jobSyncStatus } from "../../../lib/refresh.js";
 import AnnouncementAcks from "../../announcement-acks.jsx";
 import RolesEditor from "../../roles-editor.jsx";
 import { listPeople, recentChanges } from "../../../lib/roles.js";
@@ -74,6 +78,9 @@ export default async function RoomPage({ params, searchParams }) {
         ? <><p className="jx-kicker">{room.group}</p><h1>{room.label}</h1><p className="jx-blurb" style={{ marginBottom: 18 }}>{room.blurb}</p>
             <RolesEditor initialPeople={await listPeople()} initialChanges={await recentChanges()}
                          me={String(user.email || "").toLowerCase()} superAdmins={[...SUPER_ADMINS]} /></>
+        : room.view === "dispo"
+        ? <><p className="jx-kicker">{room.group}</p><h1>{room.label}</h1><p className="jx-blurb" style={{ marginBottom: 18 }}>{room.blurb}</p>
+            {await dispoBody(user)}</>
         : room.view === "support"
         ? <SupportCenter {...head} items={await allTickets()} statuses={TICKET_STATUSES}
                          priorities={TICKET_PRIORITIES} categories={TICKET_CATEGORIES} />
@@ -93,7 +100,8 @@ export default async function RoomPage({ params, searchParams }) {
       <div className="jx-shell">
         <SideMenu role={user.role} realRole={user.realRole} preview={user.preview} deals={podioConfig().ok} />
         <main className="jx-main jx-room" id="jx-content" tabIndex={-1}>
-          <div className="jx-roominner jx-wide">{body}</div>
+          {/* cik-v14: the Dispo table gets the whole width of the screen. */}
+          <div className={room.view === "dispo" ? "jx-roominner jx-wide jx-full" : "jx-roominner jx-wide"}>{body}</div>
         </main>
       </div>
     );
@@ -212,4 +220,54 @@ export default async function RoomPage({ params, searchParams }) {
   }
 
   notFound();
+}
+
+/* cik-v14: the Transactions room, the Dispo tab of CIK Ultimate Drive.
+   A copy more than five minutes old is read again while the page is built
+   (up to four seconds; past that the page shows the copy it has and the read
+   finishes after). The very first view waits for the first read. */
+async function dispoBody(user) {
+  const cfg = dispoConfig();
+  const admin = atLeast(user.role, "admin");
+  if (!cfg.ok) {
+    return (
+      <div className="jx-card">
+        {admin
+          ? <p><strong>Transactions needs CIK Office&rsquo;s Google robot.</strong> Add its key file as GOOGLE_SERVICE_ACCOUNT_JSON
+              in Vercel and redeploy, then share CIK Ultimate Drive with the robot&rsquo;s email as a Viewer.</p>
+          : <p><strong>Transactions isn&rsquo;t set up yet.</strong> Check back soon.</p>}
+      </div>
+    );
+  }
+  const refresh = refreshDispoIfStale();
+  after(() => refresh);
+  await Promise.race([refresh, new Promise(r => setTimeout(r, 4000))]);
+  let snap = await getDispo();
+  if (snap && snap.sheetId !== cfg.sheetId) snap = null;
+  if (!snap) await refresh;
+  if (!snap) snap = await getDispo();
+  if (snap && snap.sheetId !== cfg.sheetId) snap = null;
+
+  /* The last read's error, for admins, when it is newer than the last good read. */
+  let problem = null;
+  if (admin) {
+    const st = await jobSyncStatus("dispo");
+    if (st && st.last_error && (!st.last_success || new Date(st.last_attempt) > new Date(st.last_success))) {
+      problem = String(st.last_error).slice(0, 300);
+    }
+  }
+  if (!snap) {
+    return (
+      <div className="jx-card" role="alert">
+        <p><strong>The Dispo tab couldn&rsquo;t be read yet.</strong> Refresh the page in a minute to try again.</p>
+        {problem && <p className="jx-dim">{problem}</p>}
+      </div>
+    );
+  }
+  const todayPT = new Date().toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" });   // YYYY-MM-DD
+  const [y, m, d] = todayPT.split("-").map(Number);
+  return (
+    <DispoTable columns={snap.columns} rows={snap.rows} readAt={snap.readAt} readAtText={pacific(snap.readAt)}
+                today={Date.UTC(y, m - 1, d)} sheetUrl={cfg.url} problem={problem} />
+  );
 }

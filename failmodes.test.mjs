@@ -88,9 +88,13 @@ function fakeHooks() {
 {
   /* cik-v5: the Podio sync is the one job, named in the one registry, and
      nothing outside lib/refresh.js starts it except through runUnderLease. */
-  ok(JSON.stringify(Object.keys(JOBS)) === JSON.stringify(["podio"]), "every sync in the app is in the one registry (Podio)");
+  /* cik-v14: and the Dispo tab (Transactions), the same way. */
+  ok(JSON.stringify(Object.keys(JOBS)) === JSON.stringify(["podio", "dispo"]), "every sync in the app is in the one registry (Podio, Dispo)");
   for (const file of ["app/api/podio/dashboard/route.js", "app/api/admin/run/route.js", "app/page.jsx", "app/deals.jsx"]) {
     ok(!/syncPodio\s*\(/.test(fs.readFileSync(file, "utf8")), `${file} never calls the Podio sync directly`);
+  }
+  for (const file of ["app/office/[room]/page.jsx", "app/dispo-table.jsx", "app/api/admin/run/route.js"]) {
+    ok(!/syncDispo\s*\(/.test(fs.readFileSync(file, "utf8")), `${file} never calls the Dispo read directly`);
   }
   ok(!fs.existsSync("./app/api/cron"), "there is no cron route to bypass it");
 

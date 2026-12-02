@@ -20,9 +20,9 @@ ok(up.subject === "Update on your help ticket: Lockbox won't sync" && up.text.st
 const st = N.updatePayload({ ...tk, status: "Resolved" }, "", { email: "x@cashisking.com" }, "https://j.test");
 ok(st.subject === "Your help ticket is now Resolved: Lockbox won't sync" && st.text.startsWith("Your help ticket is now Resolved.") && !st.text.includes("undefined"), "a status change on its own says so");
 const ar = N.agentReplyPayload({ ...tk, status: "In review" }, "Fixed, thanks!", "https://j.test");
-ok(ar.event === "ticket.agent-reply" && !("to" in ar) && ar.submittedBy === tk.submittedBy && ar.subject === "Reply on help ticket: Lockbox won't sync"
+ok(ar.event === "ticket.agent-reply" && ar.to === N.supportList() && ar.submittedBy === tk.submittedBy && ar.subject === "Reply on help ticket: Lockbox won't sync"
    && ar.text.startsWith("Leona Mullen replied on their help ticket.") && ar.text.endsWith("Open the Support Center: https://j.test/office/support"),
-   "an agent's answer goes to the support list (the Zap's own list; no address in it), and links to the Support Center");
+   "an agent's answer goes to the support list (cik-v13: carried in the message as \"to\"), and links to the Support Center");
 let calls = [];
 const fakeFetch = async (url, o) => { calls.push({ url, body: JSON.parse(o.body), redirect: o.redirect }); return { ok: true, status: 200 }; };
 const HOOK = "https://hooks.zapier.com/hooks/catch/1/abc/";
